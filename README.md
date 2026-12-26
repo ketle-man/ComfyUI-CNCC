@@ -78,6 +78,9 @@ own prompts, checkpoint, and preset before running.
   security, previewing (Run CN) and saving/deleting presets only work from the PC running ComfyUI, with the
   page opened at `http://127.0.0.1` or `http://localhost`. Other devices can still pick existing presets and
   queue workflows.
+- **If you expose ComfyUI through a reverse proxy**: require authentication in the proxy (or block `/cncc/`).
+  CNCC rejects requests that carry forwarding headers such as `X-Forwarded-For`, but it cannot recognize a
+  proxy that rewrites `Host` to `127.0.0.1` and adds no such header.
 
 ## License
 

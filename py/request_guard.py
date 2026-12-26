@@ -3,6 +3,9 @@
 ComfyUI には認証が無く、--listen や --enable-cors-header 付きで起動すると、
 LAN 内の別端末やほかの Web サイトからもルートを呼べる。ComfyUI を動かしている PC で
 開いた ComfyUI の画面からの要求だけを通す。
+
+限界: Host を 127.0.0.1 に書き換え、転送ヘッダーも付けないリバースプロキシを通った要求は、
+同じ PC からの要求と見分けられない。その構成ではプロキシ側で認証するか /cncc/ を塞ぐ必要がある。
 """
 import functools
 import ipaddress
@@ -13,6 +16,16 @@ from aiohttp import web
 LOCAL_ONLY_MESSAGE = (
     "This CNCC operation is only allowed from the ComfyUI page opened on the PC running ComfyUI "
     "(http://127.0.0.1 or http://localhost)."
+)
+
+# リバースプロキシが付けるヘッダー。同じ PC で開いた画面からの要求には付かない。
+_FORWARDING_HEADERS = (
+    "Forwarded",
+    "Via",
+    "X-Forwarded-For",
+    "X-Forwarded-Host",
+    "X-Forwarded-Proto",
+    "X-Real-IP",
 )
 
 
@@ -36,7 +49,10 @@ def _split_netloc(netloc: str):
 def is_local_request(remote, headers) -> bool:
     if not _is_loopback_ip(remote):
         return False
-    # Host がループバック以外なら拒否する（DNS リバインディング、リバースプロキシ経由）
+    # プロキシ経由だと remote がプロキシ自身（127.0.0.1）になるので、転送ヘッダーで見分ける
+    if any(name in headers for name in _FORWARDING_HEADERS):
+        return False
+    # Host がループバック以外なら拒否する（DNS リバインディング、Host を書き換えないプロキシ）
     host, host_port = _split_netloc(headers.get("Host", ""))
     if host != "localhost" and not _is_loopback_ip(host):
         return False

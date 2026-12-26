@@ -76,6 +76,8 @@
 - **出现“This CNCC operation is only allowed from the ComfyUI page opened on the PC running ComfyUI”**：
   出于安全考虑，CN执行（预览）以及预设的保存、删除，只能在运行ComfyUI的电脑上通过
   `http://127.0.0.1` 或 `http://localhost` 打开的页面中使用。其他设备仍可选择已保存的预设并运行工作流。
+- **通过反向代理对外公开ComfyUI时**：请在代理端启用身份验证，或屏蔽`/cncc/`。CNCC会拒绝带有
+  `X-Forwarded-For`等转发头的请求，但无法识别将`Host`改写为`127.0.0.1`且不添加转发头的代理。
 
 ## 许可证
 
