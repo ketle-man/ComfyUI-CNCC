@@ -75,6 +75,11 @@ txt2imgグラフに `CNCCControlNetApplyNode` を組み込んだ最小構成の�
   `yolox_l.torchscript.pt` に変更すると、torch.jit経由の実行になりOpenCV DNNを経由しなくなるため
   回避できます。
 
+- **「This CNCC operation is only allowed from the ComfyUI page opened on the PC running ComfyUI」と出る**:
+  安全のため、CN実行（プレビュー）とプリセットの保存・削除は、ComfyUIを動かしているPCで
+  `http://127.0.0.1` または `http://localhost` から開いた画面でだけ使えます。ほかの端末からも、
+  保存済みプリセットの選択とワークフローの実行はできます。
+
 ## ライセンス
 
 本パッケージ（CNCCのコード本体）は [Apache License 2.0](LICENSE) の下で公開しています。

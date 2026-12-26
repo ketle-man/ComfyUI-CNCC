@@ -2,16 +2,21 @@
 NODE_CLASS_MAPPINGS 経由で安全に取得・実行するためのラッパー。
 comfyui_controlnet_aux/__init__.py の AIO_Preprocessor と同じアプローチを踏襲する。
 """
-import importlib
 import uuid
+
+from . import preprocessor_catalog
 
 
 def _get_comfy_node_mappings() -> dict:
-    comfy_nodes = importlib.import_module("nodes")
+    import nodes as comfy_nodes  # ComfyUI本体の nodes.py（同じフォルダの nodes.py ではない）
+
     return comfy_nodes.NODE_CLASS_MAPPINGS
 
 
 def get_preprocessor_class(node_type: str):
+    # API や、外部から持ち込まれたプリセットの値がそのまま届くので、カタログにあるものだけを通す
+    if not preprocessor_catalog.is_known_type(node_type):
+        raise ValueError(f"Unsupported preprocessor type: {node_type!r}")
     mapping = _get_comfy_node_mappings()
     if node_type not in mapping:
         raise KeyError(

@@ -73,6 +73,10 @@
   已知问题。将预设的 `bbox_detector` 改为 `yolox_l.torchscript.pt` 后会改用torch.jit执行，从而
   完全绕开OpenCV DNN，避免此问题。
 
+- **出现“This CNCC operation is only allowed from the ComfyUI page opened on the PC running ComfyUI”**：
+  出于安全考虑，CN执行（预览）以及预设的保存、删除，只能在运行ComfyUI的电脑上通过
+  `http://127.0.0.1` 或 `http://localhost` 打开的页面中使用。其他设备仍可选择已保存的预设并运行工作流。
+
 ## 许可证
 
 本软件包（CNCC自身代码）基于 [Apache License 2.0](LICENSE) 发布。

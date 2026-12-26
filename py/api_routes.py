@@ -5,6 +5,7 @@ import logging
 from aiohttp import web
 
 from . import image_io, preprocessor_catalog, preprocessor_registry, preset_store, thumbnail
+from .request_guard import local_only
 
 log = logging.getLogger(__name__)
 
@@ -97,6 +98,7 @@ def setup_routes():
         return web.json_response(data)
 
     @routes.post("/cncc/presets")
+    @local_only
     async def post_preset(request: web.Request):
         try:
             body = await _read_json(request)
@@ -104,6 +106,8 @@ def setup_routes():
             cn_type = body.get("cn_type")
             if not name or not cn_type:
                 return web.json_response({"error": "name and cn_type are required"}, status=400)
+            if not preprocessor_catalog.is_known_type(cn_type):
+                return web.json_response({"error": f"Unsupported preprocessor type: {cn_type!r}"}, status=400)
             category = body.get("category", "")
             params = body.get("params", {})
             preset_id = body.get("id")
@@ -116,6 +120,7 @@ def setup_routes():
             return web.json_response({"error": str(e)}, status=400)
 
     @routes.delete("/cncc/presets/{id}")
+    @local_only
     async def delete_preset(request: web.Request):
         preset_id = request.match_info["id"]
         ok = preset_store.delete_preset(preset_id)
@@ -132,6 +137,7 @@ def setup_routes():
         return web.FileResponse(path)
 
     @routes.post("/cncc/preview")
+    @local_only
     async def post_preview(request: web.Request):
         if _preview_lock.locked():
             return web.json_response(

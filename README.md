@@ -74,6 +74,11 @@ own prompts, checkpoint, and preset before running.
   (e.g. `yolo_nas_*_fp16.onnx`). Changing the preset's `bbox_detector` to `yolox_l.torchscript.pt`
   routes it through torch.jit instead, avoiding OpenCV DNN entirely and working around the bug.
 
+- **"This CNCC operation is only allowed from the ComfyUI page opened on the PC running ComfyUI"**: for
+  security, previewing (Run CN) and saving/deleting presets only work from the PC running ComfyUI, with the
+  page opened at `http://127.0.0.1` or `http://localhost`. Other devices can still pick existing presets and
+  queue workflows.
+
 ## License
 
 This package (CNCC's own code) is released under the [Apache License 2.0](LICENSE).

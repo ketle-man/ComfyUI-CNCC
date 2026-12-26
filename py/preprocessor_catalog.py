@@ -51,3 +51,10 @@ PREPROCESSOR_CATALOG = [
         ],
     },
 ]
+
+# CNCC が実行してよいノードの一覧。ここに無いノードは API からもプリセットからも実行しない。
+_KNOWN_TYPES = frozenset(item["node_type"] for cat in PREPROCESSOR_CATALOG for item in cat["items"])
+
+
+def is_known_type(node_type) -> bool:
+    return isinstance(node_type, str) and node_type in _KNOWN_TYPES
