@@ -7,9 +7,8 @@ import { t } from "./cncc_i18n.js";
 
 const NODE_NAMES = ["CNCCNode", "CNCCControlNetApplyNode"];
 const PLACEHOLDER_NAME = "<プリセット未作成>";
-// 3段の通常ボタン列の高さと、Mask Editor One相当までノードを縦に伸ばすための
-// プレビュー（ドロップゾーン）の高さ。両方ともDOMウィジェットのcomputeSizeを
-// 固定して確保する。
+// 3段の通常ボタン列の高さ（固定）と、プレビュー（ドロップゾーン）の最小の高さ。
+// ドロップゾーンはノードを縦に伸ばすと一緒に伸びる。
 const BUTTON_COL_HEIGHT = 100;
 const DROPZONE_HEIGHT = 260;
 const NODE_WIDTH_SCALE = 1.3;
@@ -25,6 +24,8 @@ function findWidget(node, name) {
 function hideWidget(node, widgetName) {
     const w = findWidget(node, widgetName);
     if (!w) return w;
+    w.hidden = true;
+    // 以下は w.hidden を見ない古いフロントエンド向け
     w.computeSize = () => [0, -4];
     w.type = "hidden";
     w.draw = () => {};
@@ -170,12 +171,18 @@ function buildButtonsWidget(node) {
         serialize: false,
     });
     widget.computeSize = () => [0, BUTTON_COL_HEIGHT];
+    // Nodes 2.0は computeLayoutSize を持つウィジェットの行に余った高さを配るため、
+    // 外してボタン列を固定の高さにする（余りは全部ドロップゾーンに渡る）。
+    widget.computeLayoutSize = undefined;
     return widget;
 }
 
 function buildDropZoneWidget(node) {
     const zone = document.createElement("div");
     zone.className = "cncc-dropzone";
+    // 子要素がすべて絶対配置なので、Nodes 2.0では最小の高さが無いと潰れる。
+    // クラシック表示は要素の高さを自分で決める（余白分だけ小さい）ので少し引く。
+    zone.style.minHeight = `${DROPZONE_HEIGHT - 20}px`;
 
     const placeholder = document.createElement("div");
     placeholder.className = "cncc-dropzone-placeholder";
@@ -222,8 +229,8 @@ function buildDropZoneWidget(node) {
         },
         setValue() {},
         serialize: false,
+        getMinHeight: () => DROPZONE_HEIGHT,
     });
-    widget.computeSize = () => [0, DROPZONE_HEIGHT];
     return widget;
 }
 

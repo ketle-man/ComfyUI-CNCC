@@ -80,9 +80,9 @@
     background: #202820;
 }
 
+/* pointer-events:none にすると、ドロップがComfyUI本体に渡りLoadImageが追加される */
 .cncc-dropzone-disabled {
     opacity: 0.4;
-    pointer-events: none;
 }
 
 /* ===== モーダル共通 ===== */

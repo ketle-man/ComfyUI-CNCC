@@ -28,6 +28,7 @@ No additional dependencies are required.
 - Select, load, and delete saved presets from a thumbnail gallery
 - Create new samples by dragging and dropping an image, including bulk-previewing it against every saved preset
 - UI available in Japanese / English / Simplified Chinese (follows ComfyUI's language setting automatically)
+- Works with both Nodes 2.0 (Modern Node Design) and the classic canvas nodes
 
 ## Screenshots
 
